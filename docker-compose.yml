@@ -1,0 +1,27 @@
+version: '3.8'
+services:
+  postgres:
+    image: "postgres:15"
+    environment:
+      - POSTGRES_USER=root
+      - POSTGRES_PASSWORD=root
+      - POSTGRES_DB=root
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./migration/docker-database-initial.sql:/docker-entrypoint-initdb.d/docker-database-initial.sql
+    command: >
+      sh -c "
+      echo 'host all all 0.0.0.0/0 md5' >> /etc/postgresql/pg_hba.conf &&
+      exec docker-entrypoint.sh postgres -c listen_addresses='*'
+      "
+
+  pgadmin-compose:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: "jose.borges05062000@gmail.com"
+      PGADMIN_DEFAULT_PASSWORD: "123456"
+    ports:
+      - "54321:80"
+    depends_on:
+      - postgres
